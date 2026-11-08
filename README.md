@@ -1,273 +1,163 @@
-# Customer Personality Segmentation & Real-Time Categorization
+# Customer Personality Segmentation
 
-An end-to-end production-grade Machine Learning system that partitions customer behavioral and demographic data into distinct personality archetypes using an **Unsupervised-to-Supervised Hybrid Pipeline** (PCA + K-Means Clustering ➔ Logistic Regression Classifier) with **MongoDB Atlas**, **AWS S3 Model Registry**, **FastAPI**, **Docker**, and **GitHub Actions CI/CD**.
+## Problem statement
 
----
+In this data science project, you will build a machine learning system which will be able predict the personality of the customer using machine learning algorithms. This project will be very usefull for malls, various stores and companies which are product based. Based on customer's personal details and purchase details, we can cluster them and we can predict the customer's cluster number using classification techniques.
 
-## 📌 Problem Statement
+## Solution Proposed
 
-In modern commerce, understanding customer personas is essential for personalized marketing, optimizing promotional spend, reducing churn, and maximizing Customer Lifetime Value (LTV).
+Now the question is how to dynamically predict the cluster of the customer ?. One of the approaches which we can use of machine learning approach, where we can cluster the customer based on the details we have and predict the cluster type based on the domain knowledge and leverage previous customer data to predict the cluster.
 
-Real-world customer data does not arrive with pre-existing labels (e.g., *"High Spender"*, *"Discount Hunter"*, *"Family Shopper"*). This system dynamically discovers optimal customer clusters using unsupervised learning on raw demographic and transactional data, trains a lightweight classifier on these discovered archetypes, and serves real-time classifications with sub-second latency.
+Dataset used
 
----
+ <html>
+<a href="https://github.com/entbappy/Branching-tutorial/blob/master/marketing_campaign.zip"> Dataset Link</a>
+</html>
 
-## 💡 Proposed Solution & Methodology
+## Tech Stack Used
 
-This project employs a two-stage **Unsupervised-to-Supervised Transition**:
+1. Python
+2. FastAPI
+3. Machine learning algorithms
+4. Docker
+5. MongoDB
 
-1. **Unsupervised Discovery (Training Phase):**
-   * Raw customer demographic & transaction records are fetched from **MongoDB Atlas**.
-   * Feature engineering computes metrics: `Age`, `Total_Spending`, `Days_as_Customer`, `Family_Size`, and `Parental Status`.
-   * Outliers are transformed via `PowerTransformer` and features are scaled via `StandardScaler`.
-   * **Principal Component Analysis (PCA)** reduces dimensionality while preserving maximum variance.
-   * **K-Means Clustering** groups customers into 3 optimal persona clusters (`0`, `1`, `2`).
+## Infrastructure required
 
-2. **Supervised Production Classification (Inference Phase):**
-   * The discovered cluster labels become target classes.
-   * A high-performing **Logistic Regression** classifier is trained and evaluated against the production champion model in **AWS S3**.
-   * The accepted champion model is packaged and pushed to the S3 bucket (`customer-segmentation-arpan-1`).
+1. AWS S3
+2. Azure
+3. Github Actions
 
-3. **Production Serving (FastAPI Web App):**
-   * User inputs customer details via an interactive web interface or API.
-   * The model is retrieved/cached directly from AWS S3, instantly categorizing incoming customers into their archetype.
+## How to run
 
----
+Before you run this project make sure you have MongoDB Atlas account and you have the shipping dataset into it.
 
-## 📊 Dataset
+Step 1. Cloning the repository.
 
-* **Source:** Customer Personality Analysis Dataset
-* **Attributes:** 29 features capturing customer demographics (birth year, education, marital status, income, household children), purchase behaviors across channels (wines, fruits, meat, fish, sweets, gold), and engagement metrics (web visits, promotions accepted, recency).
-* **Location in Repo:** `notebooks/marketing_campaign.csv`
-
----
-
-## 🛠️ Tech Stack & Cloud Infrastructure
-
-| Category | Technology |
-|---|---|
-| **Programming Language** | Python 3.8+ / 3.10+ / 3.13 |
-| **Web Framework & API** | FastAPI, Uvicorn, Jinja2, HTML5/CSS3 |
-| **Machine Learning** | Scikit-Learn, NumPy, Pandas, Imbalanced-Learn |
-| **Unsupervised & Supervised Models** | PCA, K-Means Clustering, Logistic Regression, GridSearchCV |
-| **Database** | MongoDB Atlas (Cloud NoSQL DB) |
-| **Cloud Model Storage** | AWS S3 Bucket (`customer-segmentation-arpan-1`), Boto3 |
-| **Containerization** | Docker, Dockerfile |
-| **CI/CD & Deployment** | GitHub Actions, Azure Web App Service / AWS App Runner |
-
----
-
-## 🏗️ System Architecture
-
-```mermaid
-flowchart TD
-    subgraph Cloud_Storage["Data & Cloud Storage"]
-        DB[(MongoDB Atlas - db1.Customer_Categorizer)]
-        S3[(AWS S3 - Model Bucket)]
-    end
-
-    subgraph Training_Pipeline["Training Pipeline (Triggered via /train)"]
-        DI["1. Data Ingestion\n(Fetch from MongoDB -> Train/Test Split)"]
-        DV["2. Data Validation\n(Schema Validation & Drift Detection)"]
-        DT["3. Data Transformation\n(Feature Engineering + Scaling + PCA + KMeans Labelling)"]
-        MT["4. Model Trainer\n(GridSearchCV / Logistic Regression)"]
-        ME["5. Model Evaluation\n(Challenger Model vs S3 Champion Model)"]
-        MP["6. Model Pusher\n(Upload Accepted model.pkl to AWS S3)"]
-        
-        DI --> DV --> DT --> MT --> ME
-        ME -- "If Accepted" --> MP
-    end
-
-    subgraph Serving_Layer["Real-Time Inference Layer"]
-        UI["Web Browser Client (customer.html)"]
-        API["FastAPI Backend (app.py)"]
-        PP["Prediction Pipeline (prediction_pipeline.py)"]
-        
-        UI -->|POST Form Data| API
-        API --> PP
-        PP -->|Download & Cache| S3
-        PP -->|Predict Cluster Class| API
-        API -->|Render Cluster Result| UI
-    end
-
-    DB -->|Read 2,240 records| DI
-    MP -->|Push model.pkl| S3
 ```
 
----
+git clone https://github.com/Machine-Learning-01/Customer_segmentation.git
 
-## ⚙️ Environment Variables & Configuration
-
-Create a `.env` file in the project root (refer to `.env.example`):
-
-```env
-# MongoDB Atlas Connection URI
-MONGO_DB_URL=mongodb+srv://<username>:<password>@cluster1.n44q6bn.mongodb.net/?retryWrites=true&w=majority
-
-# AWS IAM Credentials
-AWS_ACCESS_KEY_ID=AKIA...
-AWS_SECRET_ACCESS_KEY=your_secret_key_here
-AWS_DEFAULT_REGION=us-east-1
-
-# AWS S3 Bucket Names
-TRAINING_BUCKET_NAME=customer-segmentation-arpan-1
-PREDICTION_BUCKET_NAME=customer-segmentation-arpan-1
-
-# Local Server Host & Port
-APP_HOST=127.0.0.1
-APP_PORT=5000
 ```
 
-> [!IMPORTANT]
-> The `.env` file is protected and ignored by `.gitignore` and `.dockerignore`. Never commit real credentials to GitHub.
+Step 2. Create a conda environment.
 
----
-
-## 🚀 How to Run Locally
-
-### Step 1: Clone the Repository
-```bash
-git clone https://github.com/Arpan-9907/EndtoEnd_ML_Projects.git
-cd EndtoEnd_ML_Projects
 ```
 
-### Step 2: Create and Activate Virtual Environment
-* **Using Python venv:**
-  ```powershell
-  python -m venv env
-  .\env\Scripts\activate      # Windows
-  # source env/bin/activate   # Linux / macOS
-  ```
-* **Or using Conda:**
-  ```bash
-  conda create -n customer_seg python=3.10 -y
-  conda activate customer_seg
-  ```
+conda create --prefix venv python=3.7 -y
 
-### Step 3: Install Required Dependencies
-```bash
+```
+
+```
+
+conda activate venv/
+
+```
+
+Step 3. Install the requirements
+
+```
+
 pip install -r requirements.txt
-pip install boto3 certifi python-dotenv mypy-boto3-s3 dill pyyaml imbalanced-learn python-multipart
+
 ```
 
-### Step 4: Populate MongoDB Atlas (One-Time Setup)
-Import `notebooks/marketing_campaign.csv` into MongoDB Atlas:
-* **Database Name:** `db1`
-* **Collection Name:** `Customer_Categorizer`
-* **Network Access in Atlas:** Ensure your IP address (or `0.0.0.0/0`) is whitelisted in MongoDB Atlas Network Access.
+Step 4. Export the environment variable
 
-### Step 5: Start the Application Server
 ```bash
+
+export AWS_ACCESS_KEY_ID=<AWS_ACCESS_KEY_ID>
+
+
+export AWS_SECRET_ACCESS_KEY=<AWS_SECRET_ACCESS_KEY>
+
+
+export AWS_DEFAULT_REGION=<AWS_DEFAULT_REGION>
+
+
+export MONGODB_URL= <MONGODB_URL>
+
+
+```
+
+Step 5. Run the application server
+
+```
+
 python app.py
-```
-Terminal output:
-```text
-=================================================================
-🚀 Customer Categorizer Server started successfully!
-👉 Local Web App URL:   http://127.0.0.1:5000/
-👉 Model Training URL:  http://127.0.0.1:5000/train
-=================================================================
-INFO:     Uvicorn running on http://127.0.0.1:5000 (Press CTRL+C to quit)
+
 ```
 
-### Step 6: Train the Model & Push to S3
-Open your browser and navigate to:
-```text
-http://127.0.0.1:5000/train
-```
-* Reads records from MongoDB Atlas.
-* Runs validation, PCA, and KMeans clustering.
-* Trains and evaluates the model.
-* Pushes `model.pkl` to your AWS S3 bucket.
-* Returns `Training successful !!`.
+Step 6. Train application
 
-### Step 7: Make Live Real-Time Predictions
-Open your browser and navigate to:
-```text
-http://127.0.0.1:5000/
-```
-Enter customer demographic and transaction parameters into the form and click **Predict Customer Cluster** to see instant cluster categorization.
+```bash
 
----
+http://localhost:5000/train
 
-## 🐳 Running with Docker Locally
-
-1. **Build Docker image:**
-   ```bash
-   docker build -t customer-categorizer:latest .
-   ```
-2. **Run container with your `.env` configuration:**
-   ```bash
-   docker run -d -p 5000:5000 --name customer-app --env-file .env customer-categorizer:latest
-   ```
-3. Open `http://localhost:5000/` in your browser.
-
----
-
-## ☁️ Cloud CI/CD Deployment (Azure Web App)
-
-The repository includes [`.github/workflows/main.yml`](.github/workflows/main.yml) for automated deployments on git push to `main`:
-
-1. **Add Secrets in GitHub:**
-   In your repository: **Settings** > **Secrets and variables** > **Actions** > **New repository secret**:
-   * `AZURE_LOGIN_SERVER` (e.g. `youracr.azurecr.io`)
-   * `REGISTRY_USERNAME` (ACR admin username)
-   * `REGISTRY_PASSWORD` (ACR admin password)
-   * `REPO_NAME` (Docker image name, e.g. `customerseg`)
-   * `AZURE_CREDENTIALS` (Service principal JSON credentials)
-
-2. **Configure Azure App Service Environment Variables:**
-   Under **Configuration > Application Settings** in the Azure Portal:
-   * `MONGO_DB_URL`
-   * `AWS_ACCESS_KEY_ID`
-   * `AWS_SECRET_ACCESS_KEY`
-   * `AWS_DEFAULT_REGION` = `us-east-1`
-   * `TRAINING_BUCKET_NAME` = `customer-segmentation-arpan-1`
-   * `WEBSITES_PORT` = `5000`
-
----
-
-## 📂 Project Directory Structure
-
-```text
-├── .github/workflows/       # GitHub Actions CI/CD workflows (Azure deployment)
-├── config/                  # Schema & model configuration YAML files
-│   ├── model.yaml           # Model hyperparameters (GridSearchCV & LogisticRegression)
-│   ├── schema.yaml          # Data schema definition & validation rules
-│   └── prediction_schema.yaml # Input schema for prediction pipeline
-├── notebooks/               # EDA & feature engineering notebooks
-├── src/                     # Core project source code
-│   ├── cloud_storage/       # AWS S3 file upload/download/sync operations
-│   ├── components/          # 6 core ML pipeline components
-│   │   ├── data_ingestion.py
-│   │   ├── data_validation.py
-│   │   ├── data_transformation.py
-│   │   ├── data_clustering.py
-│   │   ├── model_trainer.py
-│   │   ├── model_evaluation.py
-│   │   └── model_pusher.py
-│   ├── configuration/       # MongoDB Atlas & AWS S3 connection clients
-│   ├── constant/            # Application, database, S3, & pipeline constants
-│   ├── data_access/         # MongoDB collection export to DataFrame
-│   ├── entity/              # Pipeline ConfigEntity and ArtifactEntity definitions
-│   ├── exception/           # Custom exception handling with script & line tracking
-│   ├── logger/              # Production logging with dual file & console streaming
-│   ├── ml/                  # S3 model wrappers & evaluation metrics
-│   ├── pipeline/            # TrainPipeline and PredictionPipeline orchestrators
-│   └── utils/               # Generic utilities (YAML I/O, object serialization)
-├── static/                  # Web static files (CSS styling)
-├── templates/               # Jinja2 HTML templates (customer.html)
-├── .dockerignore            # Docker ignore patterns (excludes .env and artifacts)
-├── .env.example             # Safe environment variable template
-├── .gitignore               # Git ignore rules for credentials, artifacts, & venv
-├── app.py                   # FastAPI application & entrypoint
-├── Dockerfile               # Production container image definition
-├── requirements.txt         # Project package dependencies
-└── setup.py                 # Source code distribution package setup
 ```
 
----
+Step 7. Prediction application
 
-## 👨‍💻 Author & Contributions
-* **Project Name:** Customer Personality Segmentation & Categorization
-* **Repository:** [EndtoEnd_ML_Projects](https://github.com/Arpan-9907/EndtoEnd_ML_Projects)
+```bash
+
+http://localhost:5000/predict
+
+```
+
+## Run locally
+
+1. Check if the Dockerfile is available in the project directory
+2. Build the Docker image
+
+```
+
+docker build --build-arg AWS_ACCESS_KEY_ID=<AWS_ACCESS_KEY_ID> --build-arg AWS_SECRET_ACCESS_KEY=<AWS_SECRET_ACCESS_KEY> --build-arg AWS_DEFAULT_REGION=<AWS_DEFAULT_REGION> --build-arg MONGODB_URL=<MONGODB_URL> .
+
+```
+
+3. Run the Docker image
+
+```
+
+docker run -d -p 5000:5000 <IMAGE_NAME>
+
+```
+
+## Project Architecture -
+
+![WhatsApp Image 2022-09-22 at 15 29 19](https://user-images.githubusercontent.com/71321529/192722336-54016f79-89ef-4c8c-9d71-a6e91ebab03f.jpeg)
+
+## Data Collection Architecture -
+
+![WhatsApp Image 2022-09-22 at 15 29 10](https://user-images.githubusercontent.com/71321529/192721926-de265f9b-f301-4943-ac7d-948bff7be9a0.jpeg)
+
+## Deployment Architecture -
+
+![deployment](https://user-images.githubusercontent.com/104005791/199660875-c8e63457-432a-44cb-8a95-800870f3da15.png)
+
+## Models Used
+
+- [K-Means](https://www.javatpoint.com/k-means-clustering-algorithm-in-machine-learning)
+- [LogisticRegression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html)
+
+From these above models after hyperparameter optimization we selected these two models which were K-Means for clustering and Logistic Regression for classification and used the following in Pipeline.
+
+- GridSearchCV is used for Hyperparameter Optimization in the pipeline.
+
+## `src` is the main package folder which contains
+
+**Components** : Contains all components of Machine Learning Project
+
+- Data Ingestion
+- Data Validation
+- Data Transformation
+- Data Clustering
+- Model Trainer
+- Model Evaluation
+- Model Pusher
+
+**Custom Logger and Exceptions** are used in the Project for better debugging purposes.
+
+## Conclusion
+
+- This Project can be used in real-life by Users.
