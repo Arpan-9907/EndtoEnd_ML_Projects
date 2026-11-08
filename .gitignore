@@ -1,0 +1,46 @@
+# Environments
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Sensitive Credentials & Keys
+.env
+*.env
+atlas-credentials.env
+credentials.json
+*.pem
+*.key
+
+# Artifacts & Saved Models (These belong in AWS S3, not git)
+artifacts/
+artifact/
+src/artifact/
+src/artifacts/
+*.pkl
+*.npy
+*.pt
+*.h5
+
+# Logs & Monitoring
+logs/
+*.log
+src/artifact/logs/
+
+# Python Cache & Compiled
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS & Editor specifics
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
