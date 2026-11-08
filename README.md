@@ -1,163 +1,218 @@
-# Customer Personality Segmentation
+# Customer Personality Segmentation (End-to-End MLOps)
 
-## Problem statement
+An end-to-end production Machine Learning application designed to segment customers into distinct behavioral personas based on demographic data, purchasing behavior, and campaign engagement. Built with **FastAPI**, **Scikit-learn**, **MongoDB Atlas**, **AWS S3**, and containerized using **Docker** for cloud deployment on **Render.com** (with AWS EC2 support).
 
-In this data science project, you will build a machine learning system which will be able predict the personality of the customer using machine learning algorithms. This project will be very usefull for malls, various stores and companies which are product based. Based on customer's personal details and purchase details, we can cluster them and we can predict the customer's cluster number using classification techniques.
+---
 
-## Solution Proposed
+## 📌 Problem Statement
 
-Now the question is how to dynamically predict the cluster of the customer ?. One of the approaches which we can use of machine learning approach, where we can cluster the customer based on the details we have and predict the cluster type based on the domain knowledge and leverage previous customer data to predict the cluster.
+Customer segmentation is crucial for modern businesses, e-commerce platforms, and retail stores to tailor marketing campaigns, personalize product recommendations, and optimize customer lifetime value (LTV). 
 
-Dataset used
+This project solves customer segmentation using an automated, end-to-end MLOps workflow:
+1. **Unsupervised Clustering**: Identifies distinct customer groups using PCA dimensional reduction and K-Means clustering.
+2. **Supervised Classification**: Trains a robust classification pipeline to dynamically predict which cluster/persona a new customer belongs to in real-time.
+3. **Automated Retraining**: Triggers full pipeline retraining on fresh MongoDB data and automatically publishes production-ready models to AWS S3.
+4. **Interactive Web App**: Provides an intuitive UI to submit customer profile attributes and receive instant segmentation results.
 
- <html>
-<a href="https://github.com/entbappy/Branching-tutorial/blob/master/marketing_campaign.zip"> Dataset Link</a>
-</html>
+---
 
-## Tech Stack Used
+## 🛠️ Tech Stack
 
-1. Python
-2. FastAPI
-3. Machine learning algorithms
-4. Docker
-5. MongoDB
+- **Core Language**: Python 3.10+
+- **Web Framework**: FastAPI, Uvicorn, Jinja2 Templates
+- **Machine Learning**: Scikit-Learn (PCA, KMeans, LogisticRegression), Imbalanced-Learn, NumPy, Pandas
+- **Database**: MongoDB Atlas (Cloud NoSQL for customer training records)
+- **Model Storage**: AWS S3 (Cloud artifact repository for production `model.pkl`)
+- **Containerization**: Docker
+- **Deployment**: Render.com (Primary Web Service) / AWS EC2
 
-## Infrastructure required
+---
 
-1. AWS S3
-2. Azure
-3. Github Actions
+## 🏗️ Architecture & Pipeline Flow
 
-## How to run
+```mermaid
+flowchart TD
+    subgraph Data Layer
+        A[MongoDB Atlas Cluster] -->|Customer Data| B[Data Ingestion]
+    end
 
-Before you run this project make sure you have MongoDB Atlas account and you have the shipping dataset into it.
+    subgraph MLOps Pipeline [/train]
+        B --> C[Data Validation]
+        C --> D[Data Transformation & Feature Engineering]
+        D --> E[PCA & K-Means Clustering]
+        E --> F[Supervised Model Training]
+        F --> G[Model Evaluation]
+        G -->|Approved Model| H[Model Pusher]
+    end
 
-Step 1. Cloning the repository.
+    subgraph Cloud Storage
+        H -->|Push model.pkl| I[AWS S3 Bucket]
+    end
 
+    subgraph Production Serving [/predict]
+        I -->|Load model.pkl| J[FastAPI Web Application]
+        K[User / Client Form] -->|Customer Demographics| J
+        J -->|Real-time Persona Prediction| L[Predicted Cluster Output]
+    end
 ```
 
-git clone https://github.com/Machine-Learning-01/Customer_segmentation.git
+---
 
+## 📁 Repository Structure
+
+```text
+Customer_Categorizer/
+├── .github/                      # CI/CD Workflows
+├── config/
+│   └── schema.yaml               # Dataset schema and column types
+├── src/                          # Main project source package
+│   ├── components/               # Pipeline components
+│   │   ├── data_ingestion.py     # MongoDB data extraction
+│   │   ├── data_validation.py    # Schema & drift validation
+│   │   ├── data_transformation.py# Feature engineering & scaling
+│   │   ├── model_trainer.py      # Clustering & classifier training
+│   │   ├── model_evaluation.py   # Model performance vs S3 baseline
+│   │   └── model_pusher.py       # Uploads approved model.pkl to S3
+│   ├── configuration/            # MongoDB & AWS connection managers
+│   ├── constant/                 # App and pipeline constants
+│   ├── entity/                   # Config & artifact entity definitions
+│   ├── pipeline/
+│   │   ├── training_pipeline.py  # End-to-end retraining coordinator
+│   │   └── prediction_pipeline.py# Real-time inference engine
+│   ├── exception.py              # Custom centralized exception handler
+│   └── logger.py                 # Structured file and console logging
+├── templates/
+│   └── customer.html             # Web UI for interactive customer prediction
+├── static/css/style.css          # Frontend styling
+├── app.py                        # FastAPI web application server
+├── Dockerfile                    # Production Docker container definition
+├── requirements.txt              # Production Python dependencies
+├── .env.example                  # Environment variable blueprint
+└── README.md                     # Project documentation
 ```
 
-Step 2. Create a conda environment.
+---
 
+## ⚙️ Environment Variables
+
+The project requires the following environment variables. Create a `.env` file in the project root based on `.env.example`:
+
+| Variable | Description | Example |
+| :--- | :--- | :--- |
+| `MONGODB_URL` | MongoDB Atlas Connection String | `mongodb+srv://user:pass@cluster.mongodb.net/?retryWrites=true&w=majority` |
+| `AWS_ACCESS_KEY_ID` | AWS IAM Access Key | `AKIA...` |
+| `AWS_SECRET_ACCESS_KEY` | AWS IAM Secret Access Key | `wJalrXUtnFEMI/K7MDENG/bPxRfiCY...` |
+| `AWS_DEFAULT_REGION` | AWS Region where S3 bucket resides | `us-east-1` |
+| `TRAINING_BUCKET_NAME` | S3 Bucket to store `model.pkl` | `customer-segmentation-arpan-1` |
+| `PORT` | Web server listening port (optional) | `5000` |
+
+> 🔒 **Security Notice:** The `.env` file is included in `.gitignore` and must never be committed to Git.
+
+---
+
+## 🚀 Local Setup & Installation
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/Arpan-9907/EndtoEnd_ML_Projects.git
+cd EndtoEnd_ML_Projects
 ```
 
-conda create --prefix venv python=3.7 -y
-
+### 2. Create and Activate a Virtual Environment
+**Using Python venv (Windows PowerShell):**
+```powershell
+python -m venv env
+.\env\Scripts\Activate.ps1
 ```
 
+**Using Python venv (macOS / Linux):**
+```bash
+python3 -m venv env
+source env/bin/activate
 ```
 
-conda activate venv/
-
-```
-
-Step 3. Install the requirements
-
-```
-
+### 3. Install Dependencies
+```bash
 pip install -r requirements.txt
-
 ```
 
-Step 4. Export the environment variable
-
+### 4. Configure Environment Variables
+Copy `.env.example` to `.env` and fill in your MongoDB and AWS S3 credentials:
 ```bash
-
-export AWS_ACCESS_KEY_ID=<AWS_ACCESS_KEY_ID>
-
-
-export AWS_SECRET_ACCESS_KEY=<AWS_SECRET_ACCESS_KEY>
-
-
-export AWS_DEFAULT_REGION=<AWS_DEFAULT_REGION>
-
-
-export MONGODB_URL= <MONGODB_URL>
-
-
+cp .env.example .env
 ```
 
-Step 5. Run the application server
-
-```
-
+### 5. Run the Application
+```bash
 python app.py
-
 ```
+The server will start locally at:
+👉 **`http://127.0.0.1:5000`**
 
-Step 6. Train application
+---
 
+## 🌐 Application Endpoints
+
+- **Customer Prediction Web UI**: `http://127.0.0.1:5000/`
+  - Fill in customer details (Age, Education, Income, Spending in categories, Days as customer, etc.).
+  - Click **Predict Customer Cluster** to see the predicted persona (e.g. Cluster 0, 1, or 2).
+- **Trigger Pipeline Retraining**: `http://127.0.0.1:5000/train`
+  - Fetches latest customer dataset from MongoDB Atlas.
+  - Executes data validation, transformation, clustering, and model training.
+  - Evaluates accuracy and pushes the resulting `model.pkl` directly to your AWS S3 bucket.
+
+---
+
+## 🐳 Running with Docker Locally
+
+### 1. Build the Docker Image
 ```bash
-
-http://localhost:5000/train
-
+docker build -t customer-segmentation .
 ```
 
-Step 7. Prediction application
-
+### 2. Run the Container with Environment Variables
 ```bash
-
-http://localhost:5000/predict
-
+docker run -d -p 5000:5000 --env-file .env customer-segmentation
 ```
+Open `http://localhost:5000` in your web browser.
 
-## Run locally
+---
 
-1. Check if the Dockerfile is available in the project directory
-2. Build the Docker image
+## ☁️ Deployment Guides
 
-```
+### Option 1: Deploy on Render.com (Recommended)
 
-docker build --build-arg AWS_ACCESS_KEY_ID=<AWS_ACCESS_KEY_ID> --build-arg AWS_SECRET_ACCESS_KEY=<AWS_SECRET_ACCESS_KEY> --build-arg AWS_DEFAULT_REGION=<AWS_DEFAULT_REGION> --build-arg MONGODB_URL=<MONGODB_URL> .
+1. **Sign in to Render**: Log in at [Render.com](https://render.com).
+2. **New Web Service**: Click **New +** -> **Web Service**.
+3. **Connect Repository**: Select `Arpan-9907/EndtoEnd_ML_Projects`.
+4. **Configure Service**:
+   - **Name**: `customer-segmentation`
+   - **Region**: Choose closest to your S3 bucket (e.g., `Oregon (US West)` or `Ohio (US East)`).
+   - **Environment**: **Docker** (Render auto-detects `Dockerfile`).
+   - **Instance Type**: **Free** or **Starter**.
+5. **Add Environment Variables**: Under the **Environment Variables** tab, add:
+   - `MONGODB_URL`
+   - `AWS_ACCESS_KEY_ID`
+   - `AWS_SECRET_ACCESS_KEY`
+   - `AWS_DEFAULT_REGION`
+   - `TRAINING_BUCKET_NAME`
+6. **Deploy**: Click **Create Web Service**. Render builds the Docker image and publishes a live URL (`https://<service-name>.onrender.com`).
 
-```
+---
 
-3. Run the Docker image
+### Option 2: Deploy on AWS EC2 (Alternative)
 
-```
+1. Launch an **Ubuntu 24.04 LTS (t2.micro / t2.small)** instance on AWS EC2.
+2. Ensure Security Group allows inbound traffic on port `80` and `5000`.
+3. SSH into the EC2 instance and run the automated deployment script:
+   ```bash
+   chmod +x deploy_ec2.sh
+   ./deploy_ec2.sh
+   ```
+4. Paste your environment credentials when prompted. The script automatically installs Docker, builds the project image, and launches the container in detached mode.
 
-docker run -d -p 5000:5000 <IMAGE_NAME>
+---
 
-```
+## 📜 License
 
-## Project Architecture -
-
-![WhatsApp Image 2022-09-22 at 15 29 19](https://user-images.githubusercontent.com/71321529/192722336-54016f79-89ef-4c8c-9d71-a6e91ebab03f.jpeg)
-
-## Data Collection Architecture -
-
-![WhatsApp Image 2022-09-22 at 15 29 10](https://user-images.githubusercontent.com/71321529/192721926-de265f9b-f301-4943-ac7d-948bff7be9a0.jpeg)
-
-## Deployment Architecture -
-
-![deployment](https://user-images.githubusercontent.com/104005791/199660875-c8e63457-432a-44cb-8a95-800870f3da15.png)
-
-## Models Used
-
-- [K-Means](https://www.javatpoint.com/k-means-clustering-algorithm-in-machine-learning)
-- [LogisticRegression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html)
-
-From these above models after hyperparameter optimization we selected these two models which were K-Means for clustering and Logistic Regression for classification and used the following in Pipeline.
-
-- GridSearchCV is used for Hyperparameter Optimization in the pipeline.
-
-## `src` is the main package folder which contains
-
-**Components** : Contains all components of Machine Learning Project
-
-- Data Ingestion
-- Data Validation
-- Data Transformation
-- Data Clustering
-- Model Trainer
-- Model Evaluation
-- Model Pusher
-
-**Custom Logger and Exceptions** are used in the Project for better debugging purposes.
-
-## Conclusion
-
-- This Project can be used in real-life by Users.
+This project is licensed under the Apache 2.0 License.
