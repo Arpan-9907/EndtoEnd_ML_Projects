@@ -28,11 +28,11 @@ class CustomerData:
         pass
         
     def get_input_dataset(self, column_schema:dict, input_data):
-        columns = column_schema.keys()
+        columns = list(column_schema.keys())
         
-        input_dataset = pd.DataFrame([input_data], columns = columns)
-        for key, value in column_schema.items():
-            input_dataset[key] = input_dataset[key].astype(value)
+        input_dataset = pd.DataFrame([input_data], columns=columns)
+        for key in columns:
+            input_dataset[key] = pd.to_numeric(input_dataset[key], errors='coerce').fillna(0).astype(float)
         
         return input_dataset
 

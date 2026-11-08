@@ -141,7 +141,13 @@
                     
                 </form>
             </div>
-            {% if context != "Rendering" %}
+            {% if error %}
+            <div class="text-center text-black mt-4">
+                <div class="alert alert-danger d-inline-block px-5">
+                    <h5 class="fw-bold m-0">{{error}}</h5>
+                </div>
+            </div>
+            {% elif context != "Rendering" %}
             <div class="text-center text-black mt-4">
                 <div class="alert alert-success d-inline-block px-5">
                     <h2 class="display-5 fw-bolder m-0">Customer is in Cluster : {{context}}</h2>

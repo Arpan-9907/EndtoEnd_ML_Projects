@@ -91,7 +91,7 @@ class DataTransformation:
                 "Recency", "Wines", "Fruits", "Meat", "Fish", "Sweets", "Gold",
                 "Web", "Catalog", "Store", "Discount Purchases", "Total Promo",
                 "NumWebVisitsMonth"
-            ]]
+            ]].astype(float)
 
         train_set_with_new_features = process_df(train_set)
         test_set_with_new_features = process_df(test_set)

@@ -116,7 +116,7 @@ class SimpleImputerConfig:
     def __init__(self):
         self.strategy = "constant"
 
-        self.fill_value = 0
+        self.fill_value = 0.0
 
     def get_simple_imputer_config(self):
         return self.__dict__

@@ -152,7 +152,11 @@ async def predictRouteClient(request: Request):
         )
 
     except Exception as e:
-        return {"status": False, "error": f"{e}"}
+        return templates.TemplateResponse(
+            request=request,
+            name="customer.html",
+            context={"context": "Rendering", "error": f"Prediction error: {e}"},
+        )
 
 
 @app.get("/predict")
